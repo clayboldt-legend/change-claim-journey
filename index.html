@@ -1,206 +1,982 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Truvi — Report Incident</title>
 
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: var(--font-sans); }
-.page { background: var(--color-background-tertiary); min-height: 600px; display: flex; }
-.sidebar { width: 200px; min-width: 200px; background: var(--color-background-primary); border-right: 0.5px solid var(--color-border-tertiary); padding: 1.5rem 1rem; display: flex; flex-direction: column; gap: 8px; }
-.logo { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 1rem; }
-.nav-item { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--color-text-secondary); padding: 6px 8px; border-radius: var(--border-radius-md); cursor: pointer; }
-.nav-item.active { background: var(--color-background-info); color: var(--color-text-info); }
-.nav-item i { font-size: 16px; }
-.nav-divider { font-size: 11px; color: var(--color-text-tertiary); margin: 8px 0 4px; padding-left: 8px; }
-.main { flex: 1; padding: 2rem 2.5rem; overflow-y: auto; }
-.page-title { font-size: 22px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 1.5rem; }
-.stepper { display: flex; align-items: center; gap: 6px; margin-bottom: 2rem; font-size: 13px; }
-.step { color: var(--color-text-tertiary); }
-.step.active { color: var(--color-text-info); font-weight: 500; }
-.step-sep { color: var(--color-text-tertiary); font-size: 11px; }
-.section-title { font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 0.25rem; }
-.section-sub { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 1.5rem; }
-.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); margin-bottom: 1rem; overflow: hidden; }
-.card-header { display: flex; align-items: center; gap: 12px; padding: 1rem 1.25rem; cursor: pointer; }
-.card-icon { width: 36px; height: 36px; border-radius: var(--border-radius-md); background: var(--color-background-info); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-.card-icon i { font-size: 18px; color: var(--color-text-info); }
-.card-header-text { flex: 1; }
-.card-header-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); }
-.card-header-sub { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
-.card-body { padding: 0 1.25rem 1.25rem; border-top: 0.5px solid var(--color-border-tertiary); }
-.info-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 1rem 0 0.5rem; }
-.info-label { font-size: 11px; color: var(--color-text-tertiary); margin-bottom: 4px; }
-.info-val { font-size: 13px; color: var(--color-text-primary); font-weight: 500; }
-.badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: var(--border-radius-md); background: var(--color-background-warning); color: var(--color-text-warning); border: 0.5px solid var(--color-border-warning); }
-.form-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 1rem; }
-.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 1rem; }
-.field label { font-size: 12px; color: var(--color-text-secondary); display: block; margin-bottom: 4px; }
-.field input, .field select, .field textarea { width: 100%; font-size: 13px; padding: 8px 10px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); }
-.field textarea { resize: vertical; min-height: 80px; }
-.item-card { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1rem 1.25rem; margin-top: 1rem; }
-.item-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
-.item-number { font-size: 13px; font-weight: 500; color: var(--color-text-primary); display: flex; align-items: center; gap: 8px; }
-.item-number i { font-size: 16px; color: var(--color-text-secondary); }
-.item-form-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 10px; }
-.item-form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-.btn-remove { font-size: 12px; color: var(--color-text-danger); background: none; border: 0.5px solid var(--color-border-danger); border-radius: var(--border-radius-md); padding: 4px 10px; cursor: pointer; display: flex; align-items: center; gap: 4px; }
-.btn-remove i { font-size: 14px; }
-.add-item-btn { width: 100%; margin-top: 1rem; padding: 10px; border: 1.5px dashed var(--color-border-secondary); border-radius: var(--border-radius-lg); background: none; font-size: 13px; color: var(--color-text-info); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
-.add-item-btn i { font-size: 16px; }
-.total-row { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 1rem 0 0; font-size: 14px; color: var(--color-text-secondary); }
-.total-amount { font-size: 18px; font-weight: 500; color: var(--color-text-primary); }
-.footer { display: flex; align-items: center; justify-content: space-between; padding: 1rem 0; border-top: 0.5px solid var(--color-border-tertiary); margin-top: 1rem; }
-.btn-back { font-size: 13px; color: var(--color-text-secondary); background: none; border: 0.5px solid var(--color-border-secondary); border-radius: 999px; padding: 8px 20px; cursor: pointer; }
-.btn-next { font-size: 13px; color: #fff; background: #534AB7; border: none; border-radius: 999px; padding: 8px 24px; cursor: pointer; }
-.chevron { margin-left: auto; color: var(--color-text-tertiary); font-size: 16px; }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --purple-mid: #7F77DD;
+    --purple-dark: #3C3489;
+    --blue-light: #E6F1FB;
+    --blue-text: #185FA5;
+    --blue-border: #B5D4F4;
+    --danger-bg: #FCEBEB;
+    --danger-text: #A32D2D;
+    --danger-border: #F7C1C1;
+    --success-text: #3B6D11;
+    --warning-bg: #FAEEDA;
+    --warning-text: #854F0B;
+    --warning-border: #FAC775;
+    --bg-page: #F5F5F3;
+    --bg-white: #FFFFFF;
+    --bg-secondary: #F8F8F6;
+    --border: #E2E2DC;
+    --border-mid: #CCCCCA;
+    --text-primary: #1A1A18;
+    --text-secondary: #5A5A56;
+    --text-tertiary: #9A9A94;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --sidebar-w: 210px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: var(--font);
+    background: var(--bg-page);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--bg-white);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 12px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .logo {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text-primary);
+    padding: 4px 8px 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .logo-mark {
+    width: 28px;
+    height: 28px;
+    background: var(--purple);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo-mark svg { width: 16px; height: 16px; fill: white; }
+
+  .nav-group-label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-tertiary);
+    padding: 12px 8px 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    text-decoration: none;
+  }
+
+  .nav-item:hover { background: var(--bg-secondary); color: var(--text-primary); }
+
+  .nav-item.active {
+    background: var(--purple-light);
+    color: var(--purple);
+    font-weight: 500;
+  }
+
+  .nav-icon {
+    width: 18px;
+    height: 18px;
+    opacity: 0.7;
+    flex-shrink: 0;
+  }
+
+  .nav-item.active .nav-icon { opacity: 1; }
+
+  .sidebar-spacer { flex: 1; }
+
+  /* ── Main content ── */
+  .main {
+    flex: 1;
+    padding: 36px 48px 60px;
+    max-width: 900px;
+  }
+
+  .page-heading {
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 24px;
+  }
+
+  /* ── Stepper ── */
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    color: var(--text-tertiary);
+  }
+
+  .step-item.active { color: var(--purple); font-weight: 500; }
+  .step-item.done { color: var(--success-text); }
+
+  .step-sep {
+    color: var(--text-tertiary);
+    font-size: 11px;
+    margin: 0 2px;
+  }
+
+  .step-check {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--success-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .step-check svg { width: 8px; height: 8px; stroke: white; stroke-width: 2.5; fill: none; }
+
+  /* ── Section header ── */
+  .section-heading {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .section-sub {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+  }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--bg-white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .card-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: var(--radius-md);
+    background: var(--blue-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .card-icon svg { width: 18px; height: 18px; stroke: var(--blue-text); stroke-width: 1.8; fill: none; }
+  .card-icon.danger { background: var(--danger-bg); }
+  .card-icon.danger svg { stroke: var(--danger-text); }
+
+  .card-title { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+  .card-subtitle { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+  .card-header-end { margin-left: auto; color: var(--text-tertiary); }
+  .card-header-end svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; }
+
+  .card-body {
+    padding: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── Info grid (booking details) ── */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .info-cell-label {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    margin-bottom: 3px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .info-cell-val {
+    font-size: 13px;
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .info-cell-sub {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: var(--warning-bg);
+    color: var(--warning-text);
+    border: 1px solid var(--warning-border);
+  }
+
+  /* ── Forms ── */
+  .form-row {
+    display: grid;
+    gap: 10px;
+  }
+
+  .form-row.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .form-row.cols-2 { grid-template-columns: 1fr 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 4px; }
+
+  .field label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .field input,
+  .field select,
+  .field textarea {
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--text-primary);
+    background: var(--bg-white);
+    border: 1px solid var(--border-mid);
+    border-radius: var(--radius-md);
+    padding: 8px 10px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    appearance: none;
+    -webkit-appearance: none;
+    outline: none;
+  }
+
+  .field select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239A9A94' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    padding-right: 28px;
+  }
+
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--purple-mid);
+    box-shadow: 0 0 0 3px rgba(83, 74, 183, 0.1);
+  }
+
+  .field textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+
+  /* ── Item cards ── */
+  .item-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    margin-top: 12px;
+  }
+
+  .item-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .item-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .item-label svg { width: 15px; height: 15px; stroke: var(--text-secondary); stroke-width: 1.8; fill: none; }
+
+  .btn-remove {
+    font-size: 12px;
+    color: var(--danger-text);
+    background: none;
+    border: 1px solid var(--danger-border);
+    border-radius: var(--radius-md);
+    padding: 4px 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.15s;
+    font-family: var(--font);
+  }
+
+  .btn-remove:hover { background: var(--danger-bg); }
+  .btn-remove svg { width: 13px; height: 13px; stroke: currentColor; stroke-width: 2; fill: none; }
+
+  .item-form-row-main {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 10px;
+  }
+
+  .add-item-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 11px;
+    border: 1.5px dashed var(--border-mid);
+    border-radius: var(--radius-lg);
+    background: none;
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--purple);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .add-item-btn:hover { background: var(--purple-light); border-color: var(--purple-mid); }
+  .add-item-btn svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2; fill: none; }
+
+  .total-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 12px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .total-amount { font-size: 18px; font-weight: 500; color: var(--text-primary); }
+
+  /* ── Discard / nav buttons inside card ── */
+  .card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 12px;
+  }
+
+  /* ── Page footer ── */
+  .page-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    margin-top: 8px;
+  }
+
+  .btn-ghost {
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--text-secondary);
+    background: none;
+    border: 1px solid var(--border-mid);
+    border-radius: 999px;
+    padding: 8px 20px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .btn-ghost:hover { background: var(--bg-secondary); color: var(--text-primary); }
+
+  .btn-primary {
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 500;
+    color: white;
+    background: var(--purple);
+    border: none;
+    border-radius: 999px;
+    padding: 9px 24px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .btn-primary:hover { background: var(--purple-dark); }
+
+  /* ── Evidence page specific ── */
+  .required-banner {
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .required-banner svg { width: 16px; height: 16px; stroke: var(--danger-text); stroke-width: 2; fill: none; flex-shrink: 0; margin-top: 1px; }
+
+  .required-banner-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--danger-text);
+    margin-bottom: 4px;
+  }
+
+  .required-banner-body {
+    font-size: 12px;
+    color: var(--danger-text);
+    line-height: 1.6;
+  }
+
+  .upload-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .upload-zone {
+    border: 1.5px dashed var(--border-mid);
+    border-radius: var(--radius-lg);
+    padding: 20px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    background: var(--bg-white);
+  }
+
+  .upload-zone:hover { background: var(--bg-secondary); border-color: var(--border-mid); }
+
+  .upload-zone.required {
+    border-color: var(--danger-text);
+    border-style: solid;
+    border-width: 1.5px;
+  }
+
+  .upload-zone.required:hover { background: var(--danger-bg); }
+
+  .upload-zone svg { width: 28px; height: 28px; stroke: var(--text-tertiary); stroke-width: 1.5; fill: none; margin-bottom: 8px; display: block; margin-left: auto; margin-right: auto; }
+  .upload-zone.required svg { stroke: var(--danger-text); }
+
+  .upload-zone-title { font-size: 13px; font-weight: 500; color: var(--text-primary); margin-bottom: 4px; }
+  .upload-zone-title .req-star { color: var(--danger-text); }
+  .upload-zone-hint { font-size: 11px; color: var(--text-secondary); line-height: 1.5; }
+  .upload-zone-hint a { color: var(--blue-text); text-decoration: none; }
+  .upload-zone-hint a:hover { text-decoration: underline; }
+
+  .what-counts {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    margin-top: 8px;
+  }
+
+  .what-counts-title {
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-tertiary);
+    margin-bottom: 6px;
+  }
+
+  .counts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+
+  .counts-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  .counts-item svg { width: 13px; height: 13px; flex-shrink: 0; margin-top: 1px; fill: none; stroke-width: 2.5; }
+  .counts-item.yes svg { stroke: var(--success-text); }
+  .counts-item.no svg { stroke: var(--danger-text); }
+
+  .upload-optional-note {
+    font-size: 11px;
+    color: var(--text-tertiary);
+    text-align: center;
+    margin-top: 6px;
+  }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+  .general-ev-note { font-size: 12px; color: var(--text-secondary); margin-bottom: 12px; line-height: 1.6; }
+
+  .upload-zone-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    padding: 14px 16px;
+  }
+
+  .upload-zone-row svg { width: 24px; height: 24px; stroke: var(--text-tertiary); stroke-width: 1.5; fill: none; flex-shrink: 0; margin: 0; }
+
+  /* ── Screen toggler (demo only) ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
 </style>
+</head>
+<body>
 
-<div class="page">
-  <div class="sidebar">
-    <div class="logo">Truvi</div>
-    <div class="nav-item active"><i class="ti ti-plus" aria-hidden="true"></i> Report incident</div>
-    <div class="nav-item"><i class="ti ti-list" aria-hidden="true"></i> Incident list</div>
-    <div class="nav-item"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Status summary</div>
-    <div class="nav-divider">Settings</div>
-    <div class="nav-item"><i class="ti ti-world" aria-hidden="true"></i> Language</div>
-    <div style="flex:1"></div>
-    <div class="nav-item"><i class="ti ti-school" aria-hidden="true"></i> Learning hub</div>
-    <div class="nav-item"><i class="ti ti-logout" aria-hidden="true"></i> Log out</div>
-  </div>
-  <div class="main">
-    <div class="page-title">Report incident</div>
-    <div class="stepper">
-      <span class="step">Select</span><span class="step-sep">›</span>
-      <span class="step">Guidelines</span><span class="step-sep">›</span>
-      <span class="step active">Report incident</span><span class="step-sep">›</span>
-      <span class="step">Evidence</span><span class="step-sep">›</span>
-      <span class="step">Damage report</span>
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 16 16"><path d="M3 8 L8 3 L13 8 L8 13 Z" fill="white"/></svg>
+      </div>
+      Truvi
     </div>
 
-    <div class="section-title">Stay details &amp; what happened</div>
-    <div class="section-sub">Please fill in the booking information and describe the incident as accurately as possible</div>
+    <a class="nav-item active" href="#">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Report incident
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Incident list
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Status summary
+    </a>
 
-    <div class="card">
-      <div class="card-header">
-        <div class="card-icon"><i class="ti ti-calendar" aria-hidden="true"></i></div>
-        <div class="card-header-text">
-          <div class="card-header-title">Guest &amp; booking information</div>
-          <div class="card-header-sub">This is the booking you chose on the previous step</div>
-        </div>
-        <i class="ti ti-chevron-up chevron" aria-hidden="true"></i>
-      </div>
-      <div class="card-body">
-        <div class="info-row">
-          <div>
-            <div class="info-label">Guest</div>
-            <div class="info-val">John Cena</div>
-            <div style="font-size:12px;color:var(--color-text-tertiary);margin-top:2px;">john@email.com</div>
-          </div>
-          <div>
-            <div class="info-label">Listing</div>
-            <div class="info-val">ClaysHouse</div>
-            <div style="font-size:12px;color:var(--color-text-tertiary);margin-top:2px;">Faversham</div>
-          </div>
-          <div>
-            <div class="info-label">Check-in / out</div>
-            <div class="info-val">01 Jan 2026</div>
-            <div style="font-size:12px;color:var(--color-text-tertiary);margin-top:2px;">02 Jan 2026</div>
-          </div>
-          <div>
-            <div class="info-label">Status</div>
-            <div style="margin-top:4px;"><span class="badge">Flagged</span></div>
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="field">
-            <label>Booking platform *</label>
-            <select><option value="">Select platform</option><option>Airbnb</option><option>Booking.com</option><option>Direct</option></select>
-          </div>
-          <div class="field">
-            <label>Booking reference *</label>
-            <input type="text" placeholder="e.g. HMAB12345" />
-          </div>
-          <div class="field">
-            <label>Number of guests *</label>
-            <input type="number" value="1" min="1" />
-          </div>
-        </div>
-      </div>
-    </div>
+    <div class="nav-group-label">Settings</div>
+    <a class="nav-item" href="#">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+      Language
+    </a>
 
-    <div class="card">
-      <div class="card-header">
-        <div class="card-icon"><i class="ti ti-file-description" aria-hidden="true"></i></div>
-        <div class="card-header-text">
-          <div class="card-header-title">Incident description</div>
-          <div class="card-header-sub">Describe what happened and what caused it</div>
-        </div>
-        <i class="ti ti-chevron-up chevron" aria-hidden="true"></i>
+    <div class="sidebar-spacer"></div>
+
+    <a class="nav-item" href="#">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      Learning hub
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Log out
+    </a>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- ══════════════════════════════════
+         SCREEN 1: Report Incident
+    ═══════════════════════════════════ -->
+    <div class="screen active" id="screen-1">
+
+      <div class="page-heading">Report incident</div>
+
+      <div class="stepper">
+        <div class="step-item">Select</div>
+        <div class="step-sep">›</div>
+        <div class="step-item">Guidelines</div>
+        <div class="step-sep">›</div>
+        <div class="step-item active">Report incident</div>
+        <div class="step-sep">›</div>
+        <div class="step-item">Evidence</div>
+        <div class="step-sep">›</div>
+        <div class="step-item">Damage report</div>
       </div>
-      <div class="card-body">
-        <div style="padding-top:1rem;">
+
+      <div class="section-heading">Stay details &amp; what happened</div>
+      <div class="section-sub">Fill in the booking information, describe the incident, and list every item you're claiming for.</div>
+
+      <!-- Guest & Booking -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          </div>
+          <div>
+            <div class="card-title">Guest &amp; booking information</div>
+            <div class="card-subtitle">This is the booking you chose on the previous step</div>
+          </div>
+          <div class="card-header-end">
+            <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="info-grid">
+            <div>
+              <div class="info-cell-label">Guest</div>
+              <div class="info-cell-val">John Cena</div>
+              <div class="info-cell-sub">john@email.com</div>
+            </div>
+            <div>
+              <div class="info-cell-label">Listing</div>
+              <div class="info-cell-val">ClaysHouse</div>
+              <div class="info-cell-sub">Faversham</div>
+            </div>
+            <div>
+              <div class="info-cell-label">Check-in / out</div>
+              <div class="info-cell-val">01 Jan 2026</div>
+              <div class="info-cell-sub">02 Jan 2026</div>
+            </div>
+            <div>
+              <div class="info-cell-label">Status</div>
+              <div style="margin-top: 4px;"><span class="badge">Flagged</span></div>
+            </div>
+          </div>
+          <div class="form-row cols-3">
+            <div class="field">
+              <label>Booking platform *</label>
+              <select>
+                <option value="">Select platform</option>
+                <option>Airbnb</option>
+                <option>Booking.com</option>
+                <option>Vrbo</option>
+                <option>Direct</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Booking reference *</label>
+              <input type="text" placeholder="e.g. HMAB12345" />
+            </div>
+            <div class="field">
+              <label>Number of guests *</label>
+              <input type="number" value="1" min="1" />
+            </div>
+          </div>
+          <div class="card-actions">
+            <button class="btn-ghost">Discard draft</button>
+            <button class="btn-primary" style="padding: 7px 18px; font-size: 12px;">Save</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Incident description -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+          </div>
+          <div>
+            <div class="card-title">Incident description</div>
+            <div class="card-subtitle">Describe what happened and what caused it</div>
+          </div>
+          <div class="card-header-end">
+            <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+          </div>
+        </div>
+        <div class="card-body">
           <div class="field">
             <label>What happened? *</label>
             <textarea placeholder="Describe the incident in as much detail as possible — what was damaged, how it was caused, and any relevant context about the guest's stay."></textarea>
           </div>
         </div>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="card-header">
-        <div class="card-icon"><i class="ti ti-box" aria-hidden="true"></i></div>
-        <div class="card-header-text">
-          <div class="card-header-title">Damaged or missing items</div>
-          <div class="card-header-sub">List every item you're claiming for — you'll attach evidence on the next step</div>
+      <!-- Items -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          </div>
+          <div>
+            <div class="card-title">Damaged or missing items</div>
+            <div class="card-subtitle">List every item — you'll attach evidence on the next step</div>
+          </div>
+          <div class="card-header-end">
+            <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+          </div>
         </div>
-        <i class="ti ti-chevron-up chevron" aria-hidden="true"></i>
+        <div class="card-body">
+
+          <div class="item-card">
+            <div class="item-card-header">
+              <div class="item-label">
+                <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                Item 1
+              </div>
+              <button class="btn-remove">
+                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                Remove
+              </button>
+            </div>
+            <div class="item-form-row-main">
+              <div class="field">
+                <label>Item name *</label>
+                <input type="text" placeholder="e.g. Bedroom 1 nightstand" />
+              </div>
+              <div class="field">
+                <label>What happened? *</label>
+                <select>
+                  <option>Damaged</option>
+                  <option>Missing</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Item age *</label>
+                <select>
+                  <option value="">Select</option>
+                  <option>Under 1 year</option>
+                  <option>1–3 years</option>
+                  <option>3–5 years</option>
+                  <option>5+ years</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Replacement cost *</label>
+                <input type="text" placeholder="£" />
+              </div>
+            </div>
+            <div class="form-row cols-2" style="margin-top: 10px;">
+              <div class="field">
+                <label>Original cost</label>
+                <input type="text" placeholder="£ (optional)" />
+              </div>
+              <div class="field">
+                <label>Brief description *</label>
+                <input type="text" placeholder="e.g. Cracked glass top, leg broken off" />
+              </div>
+            </div>
+          </div>
+
+          <button class="add-item-btn">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add another item
+          </button>
+
+          <div class="total-row">
+            Total claim amount <span class="total-amount">£0.00</span>
+          </div>
+
+        </div>
       </div>
-      <div class="card-body" style="padding-top:1rem;">
 
-        <div class="item-card">
-          <div class="item-header">
-            <div class="item-number"><i class="ti ti-box" aria-hidden="true"></i> Item 1</div>
-            <button class="btn-remove"><i class="ti ti-trash" aria-hidden="true"></i> Remove</button>
+      <div class="page-footer">
+        <button class="btn-ghost">Back</button>
+        <button class="btn-primary" onclick="goTo(2)">Next: add evidence →</button>
+      </div>
+
+    </div><!-- /screen-1 -->
+
+
+    <!-- ══════════════════════════════════
+         SCREEN 2: Evidence
+    ═══════════════════════════════════ -->
+    <div class="screen" id="screen-2">
+
+      <div class="page-heading">Report incident</div>
+
+      <div class="stepper">
+        <div class="step-item">Select</div>
+        <div class="step-sep">›</div>
+        <div class="step-item">Guidelines</div>
+        <div class="step-sep">›</div>
+        <div class="step-item done">
+          <span class="step-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></span>
+          Report incident
+        </div>
+        <div class="step-sep">›</div>
+        <div class="step-item active">Evidence</div>
+        <div class="step-sep">›</div>
+        <div class="step-item">Damage report</div>
+      </div>
+
+      <div class="section-heading">Attach evidence for each item</div>
+      <div class="section-sub">Upload supporting files for every item you listed. Every item requires a valid purchase receipt or repair invoice before you can submit.</div>
+
+      <!-- Item 1 evidence -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon danger">
+            <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
           </div>
-          <div class="item-form-row">
-            <div class="field">
-              <label>Item name *</label>
-              <input type="text" placeholder="e.g. Bedroom 1 nightstand" />
-            </div>
-            <div class="field">
-              <label>What happened? *</label>
-              <select><option>Damaged</option><option>Missing</option></select>
-            </div>
-            <div class="field">
-              <label>Item age *</label>
-              <select><option value="">Select</option><option>Under 1 year</option><option>1–3 years</option><option>3–5 years</option><option>5+ years</option></select>
-            </div>
-            <div class="field">
-              <label>Replacement cost *</label>
-              <input type="text" placeholder="£" />
-            </div>
-          </div>
-          <div class="item-form-row-2">
-            <div class="field">
-              <label>Original cost</label>
-              <input type="text" placeholder="£ (optional)" />
-            </div>
-            <div class="field">
-              <label>Brief description *</label>
-              <input type="text" placeholder="e.g. Cracked glass top, leg broken off" />
-            </div>
+          <div>
+            <div class="card-title">Item 1 — Bedroom 1 nightstand</div>
+            <div class="card-subtitle">Damaged · Replacement cost: £120</div>
           </div>
         </div>
+        <div class="card-body">
 
-        <button class="add-item-btn"><i class="ti ti-plus" aria-hidden="true"></i> Add another item</button>
+          <div class="required-banner">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div>
+              <div class="required-banner-title">A replacement receipt or repair invoice is required for this item</div>
+              <div class="required-banner-body">This must confirm you have already purchased the replacement or paid for the repair. <strong>Screenshots of Amazon, eBay, or any product listing page are not accepted</strong> — they do not prove a purchase was made.</div>
+            </div>
+          </div>
 
-        <div class="total-row">
-          Total claim amount <span class="total-amount">£0.00</span>
+          <div class="upload-grid">
+            <div>
+              <div class="upload-zone required">
+                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="12" y1="10" x2="12" y2="16"/></svg>
+                <div class="upload-zone-title">Replacement receipt or repair invoice <span class="req-star">*</span></div>
+                <div class="upload-zone-hint">Drag and drop or <a href="#">click to upload</a><br>PDF, PNG, JPG · max 5 MB</div>
+              </div>
+              <div class="what-counts">
+                <div class="what-counts-title">What counts</div>
+                <div class="counts-grid">
+                  <div class="counts-item yes">
+                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    Retailer receipt (online or in-store)
+                  </div>
+                  <div class="counts-item yes">
+                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    Repair invoice from a tradesperson
+                  </div>
+                  <div class="counts-item no">
+                    <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    Amazon / eBay listing screenshot
+                  </div>
+                  <div class="counts-item no">
+                    <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    Google Shopping result
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div class="upload-zone">
+                <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <div class="upload-zone-title">Photo after the incident</div>
+                <div class="upload-zone-hint">Drag and drop or <a href="#">click to upload</a><br>PDF, PNG, JPG · max 5 MB</div>
+              </div>
+              <div class="upload-optional-note">Recommended — shows the extent of damage</div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="upload-grid">
+            <div>
+              <div class="upload-zone">
+                <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                <div class="upload-zone-title">Original purchase invoice</div>
+                <div class="upload-zone-hint">Drag and drop or <a href="#">click to upload</a><br>PDF, PNG, JPG · max 5 MB</div>
+              </div>
+              <div class="upload-optional-note">Optional — helps us assess item age and value</div>
+            </div>
+            <div>
+              <div class="upload-zone">
+                <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <div class="upload-zone-title">Photo before the incident</div>
+                <div class="upload-zone-hint">Drag and drop or <a href="#">click to upload</a><br>PDF, PNG, JPG · max 5 MB</div>
+              </div>
+              <div class="upload-optional-note">Optional — useful if you have a pre-stay inventory photo</div>
+            </div>
+          </div>
+
         </div>
       </div>
-    </div>
 
-    <div class="footer">
-      <button class="btn-back">Back</button>
-      <button class="btn-next">Next: add evidence →</button>
-    </div>
-  </div>
+      <!-- General evidence -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+          </div>
+          <div>
+            <div class="card-title">General evidence</div>
+            <div class="card-subtitle">Any other files that support your claim as a whole</div>
+          </div>
+          <div class="card-header-end">
+            <svg viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="general-ev-note">Guest communications, check-out photos, police reports for theft claims, or anything else relevant to the incident.</div>
+          <div class="upload-zone upload-zone-row">
+            <svg viewBox="0 0 24 24"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+            <div>
+              <div class="upload-zone-title">Drag and drop or <a href="#" style="color:var(--blue-text);text-decoration:none;">click to upload</a></div>
+              <div class="upload-zone-hint">PDF, PNG, JPG · max 5 MB per file · add as many as needed</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-footer">
+        <button class="btn-ghost" onclick="goTo(1)">← Back</button>
+        <button class="btn-primary">Review &amp; submit →</button>
+      </div>
+
+    </div><!-- /screen-2 -->
+
+  </main>
 </div>
+
+<script>
+  function goTo(n) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + n).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+
+</body>
+</html>
